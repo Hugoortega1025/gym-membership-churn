@@ -1,0 +1,17 @@
+# Data: not committed; the generator rebuilds it with a fixed seed
+data/raw/*
+data/processed/*
+*.duckdb
+*.duckdb.wal
+
+# Python and Jupyter
+__pycache__/
+.ipynb_checkpoints/
+
+# Mac and editor files
+.DS_Store
+.vscode/
+
+# Local-only working notes (not published)
+PROJECT_MEMORY.md
+CLAUDE.md
