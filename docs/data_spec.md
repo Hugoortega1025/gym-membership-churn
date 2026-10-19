@@ -136,7 +136,7 @@ pt_sessions
 
 cancellations
 - cancellation_id, member_id, request_date, effective_date
-- cancel_type (voluntary or involuntary), channel (online or front desk)
+- cancel_type (voluntary or involuntary), channel (online, front desk, or system for involuntary)
 - reason (often blank)
 
 contacts
