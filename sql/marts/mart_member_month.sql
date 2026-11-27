@@ -1,26 +1,22 @@
 -- mart_member_month
--- One row per active member per snapshot date (the 1st of each month,
--- 2024-01-01 to 2026-09-01). Design: docs/member_month_design.md
---
--- Step 1 of 3: the spine (who is in each photo).
--- Step 2 of 3: the targets (did they cancel in the month after the photo).
--- Step 3 (features) comes next.
--- How it works: pair every member with every snapshot date (cross join),
--- then keep only the pairs where the member was really in the photo (WHERE).
+-- One row per active member per snapshot date. Snapshots are taken on the 1st
+-- of each month, from 2024-01-01 to 2026-09-01.
+-- Each row holds what the gym knew about the member before that morning
+-- (features) and whether they cancelled during the month that followed (targets).
+-- Features only use data from before the snapshot date.
+-- Design: docs/member_month_design.md
 
 CREATE OR REPLACE TABLE mart_member_month AS
 
 WITH snapshots AS (
-    -- One row per snapshot date: the 1st of every month.
-    -- range(start, stop, step) makes the list of dates; the stop date is not included.
+    -- The 1st of every month. range() leaves out the stop date, so 2026-09-01 is the last snapshot.
     SELECT CAST(range AS DATE) AS snapshot_date
     FROM range(DATE '2024-01-01', DATE '2026-10-01', INTERVAL 1 MONTH)
 ),
 
 members AS (
-    -- One row per member, with the date their membership really started.
-    -- North Ridge (6) opened 2026-01-05; members who signed up there before
-    -- opening (the pre-sale) start on opening day, since nobody could use the gym earlier.
+    -- Each member and the date their membership started.
+    -- North Ridge (6) opened on 2026-01-05, so pre-sale members start on opening day.
     SELECT
         member_id,
         home_location_id,
@@ -29,43 +25,79 @@ members AS (
              ELSE signup_date
         END AS membership_start
     FROM stg_members
+),
+
+spine AS (
+    -- Every member in every snapshot they belong to, with the targets.
+    -- A member is in a snapshot if their membership had started, they had not
+    -- asked to cancel, and they were not frozen that month.
+    SELECT
+        s.snapshot_date,
+        m.member_id,
+        m.home_location_id,
+        m.membership_start,
+
+        -- Targets: did the member ask to cancel between the snapshot date and the next one?
+        -- Members who never cancelled have no request date, so COALESCE sets them to FALSE.
+        COALESCE(
+            c.request_date >= s.snapshot_date
+            AND c.request_date < s.snapshot_date + INTERVAL 1 MONTH
+            AND c.is_voluntary = TRUE,
+            FALSE
+        ) AS voluntary_cancel_next_month,  -- the member chose to cancel
+
+        COALESCE(
+            c.request_date >= s.snapshot_date
+            AND c.request_date < s.snapshot_date + INTERVAL 1 MONTH
+            AND c.is_voluntary = FALSE,
+            FALSE
+        ) AS involuntary_cancel_next_month  -- membership ended after failed payments
+
+    FROM snapshots AS s
+    CROSS JOIN members AS m                 -- every member with every snapshot date
+    LEFT JOIN stg_cancellations AS c        -- keeps members who never cancelled
+        ON c.member_id = m.member_id
+    LEFT JOIN stg_billing AS b              -- the bill for the snapshot month, to check for a freeze
+        ON b.member_id = m.member_id
+       AND b.billing_month = s.snapshot_date
+    WHERE m.membership_start < s.snapshot_date        -- membership had started
+      AND (c.request_date IS NULL                      -- never asked to cancel
+           OR c.request_date >= s.snapshot_date)       -- or asked after the snapshot
+      AND b.is_frozen = FALSE                          -- not frozen that month
+),
+
+-- Visit features
+
+visit_days AS (
+    -- One row per member per day they came in. A double scan on the same day counts once.
+    SELECT DISTINCT
+        member_id,
+        visit_date
+    FROM stg_checkins
+),
+
+visits_last_month AS (
+    -- Days the member came in during the month before the snapshot.
+    -- Example: for the 2025-07-01 snapshot, visits from June 1 to June 30.
+    -- Members with no visits keep their row and get 0.
+    SELECT
+        sp.snapshot_date,
+        sp.member_id,
+        COUNT(v.visit_date) AS visit_days_last_month
+    FROM spine AS sp
+    LEFT JOIN visit_days AS v
+        ON v.member_id = sp.member_id
+       AND v.visit_date >= sp.snapshot_date - INTERVAL 1 MONTH  -- on or after the 1st of last month
+       AND v.visit_date < sp.snapshot_date                      -- before the snapshot date
+    GROUP BY sp.snapshot_date, sp.member_id
 )
 
+-- Final table: the spine with each feature added
+
 SELECT
-    s.snapshot_date,
-    m.member_id,
-    m.home_location_id,
-    m.membership_start,
-
-    -- Step 2: targets. Did this member ask to cancel during the month that starts on the photo date?
-    -- Example: on the 2025-02-01 row, the month is February 1 to February 28.
-    -- Each line below is a yes/no question; the row gets TRUE only if all three answers are yes.
-    -- Members who never cancelled have no request_date, so the questions can't be answered (NULL);
-    -- COALESCE gives them FALSE instead, because we know they did not cancel.
-
-    -- TRUE if the member asked to cancel this month, by choice
-    COALESCE(
-        c.request_date >= s.snapshot_date
-        AND c.request_date < s.snapshot_date + INTERVAL 1 MONTH
-        AND c.is_voluntary = TRUE,
-        FALSE
-    ) AS voluntary_cancel_next_month,
-
-    -- TRUE if the membership ended this month because payments failed (reported separately)
-    COALESCE(
-        c.request_date >= s.snapshot_date
-        AND c.request_date < s.snapshot_date + INTERVAL 1 MONTH
-        AND c.is_voluntary = FALSE,
-        FALSE
-    ) AS involuntary_cancel_next_month
-FROM snapshots AS s
-CROSS JOIN members AS m  -- every member paired with every snapshot date
-LEFT JOIN stg_cancellations AS c  -- left join keeps members who never cancelled (their request_date is blank)
-    ON c.member_id = m.member_id
-LEFT JOIN stg_billing AS b  -- this member's bill for the snapshot month, to see if they were frozen
-    ON b.member_id = m.member_id
-   AND b.billing_month = s.snapshot_date
-WHERE m.membership_start < s.snapshot_date  -- membership started before the photo
-  AND (c.request_date IS NULL                -- never asked to cancel,
-       OR c.request_date >= s.snapshot_date) -- or asked only after the photo (rules out members serving notice and members already gone)
-  AND b.is_frozen = FALSE;                   -- not frozen this month
+    sp.*,
+    vl.visit_days_last_month
+FROM spine AS sp
+LEFT JOIN visits_last_month AS vl
+    ON vl.member_id = sp.member_id
+   AND vl.snapshot_date = sp.snapshot_date;
