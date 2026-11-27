@@ -120,6 +120,10 @@ Rules for the features:
 - Unknown is not zero. A member with less than 4 months of membership has
   no full "usual level", so avg_visit_days_prior_3_months and visit_change
   are blank (NULL) for them, not 0. Missing age_band stays blank.
+- avg_visit_days_prior_3_months is also blank on the 2024-01-01 snapshot:
+  its window (September to November 2023) starts before the check-in
+  history. Months a member was frozen count as 0 visits in the window, which
+  can lower their usual level (small; noted, not fixed).
 - Visits are counted as visit days (one per member per day), so double
   scans never count twice.
 - A member with no visit in the data gets days_since_last_visit counted

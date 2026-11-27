@@ -104,6 +104,27 @@ last_visit AS (
         ON v.member_id = sp.member_id
        AND v.visit_date < sp.snapshot_date                      -- before the snapshot date
     GROUP BY sp.snapshot_date, sp.member_id
+),
+
+visits_prior_3_months AS (
+    -- The member's usual level: average visit days per month in the 3 months before last month.
+    -- Example: for the 2025-07-01 snapshot, visits from March 1 to May 31.
+    -- Blank when the member had not started by the start of that window, or when the window
+    -- starts before the check-in history begins on 2023-10-01 (only the 2024-01-01 snapshot).
+    SELECT
+        sp.snapshot_date,
+        sp.member_id,
+        CASE WHEN sp.membership_start > sp.snapshot_date - INTERVAL 4 MONTH                                           -- started after the window began
+               OR sp.snapshot_date - INTERVAL 4 MONTH < '2023-10-01'                                           -- window starts before 2023-10-01
+             THEN NULL
+             ELSE COUNT(v.visit_date) / 3.0                                           -- visit days in the window, per month
+        END AS avg_visit_days_prior_3_months
+    FROM spine AS sp
+    LEFT JOIN visit_days AS v
+        ON v.member_id = sp.member_id
+       AND v.visit_date >= sp.snapshot_date - INTERVAL 4 MONTH                                                 -- on or after the 1st, 4 months before
+       AND v.visit_date < sp.snapshot_date - INTERVAL 1 MONTH                                                  -- before the 1st of last month
+    GROUP BY sp.snapshot_date, sp.member_id, sp.membership_start
 )
 
 -- Final table: the spine with each feature added
@@ -114,11 +135,19 @@ SELECT
 
     -- Days since the member last came in. With no visit in the data, count from the later of
     -- their membership start and 2023-10-01, when the check-in history begins.
-    sp.snapshot_date - COALESCE(lv.last_visit_date, GREATEST(sp.membership_start, DATE '2023-10-01')) AS days_since_last_visit
+    sp.snapshot_date - COALESCE(lv.last_visit_date, GREATEST(sp.membership_start, DATE '2023-10-01')) AS days_since_last_visit,
+
+    vp.avg_visit_days_prior_3_months,
+
+    -- Last month compared with the member's usual level. Negative means they came in less than usual.
+    vl.visit_days_last_month - vp.avg_visit_days_prior_3_months AS visit_change
 FROM spine AS sp
 LEFT JOIN visits_last_month AS vl
     ON vl.member_id = sp.member_id
    AND vl.snapshot_date = sp.snapshot_date
 LEFT JOIN last_visit AS lv
     ON lv.member_id = sp.member_id
-   AND lv.snapshot_date = sp.snapshot_date;
+   AND lv.snapshot_date = sp.snapshot_date
+LEFT JOIN visits_prior_3_months AS vp
+    ON vp.member_id = sp.member_id
+   AND vp.snapshot_date = sp.snapshot_date;
