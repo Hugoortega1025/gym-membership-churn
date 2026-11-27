@@ -90,14 +90,35 @@ visits_last_month AS (
        AND v.visit_date >= sp.snapshot_date - INTERVAL 1 MONTH  -- on or after the 1st of last month
        AND v.visit_date < sp.snapshot_date                      -- before the snapshot date
     GROUP BY sp.snapshot_date, sp.member_id
+),
+
+last_visit AS (
+    -- The member's most recent visit before the snapshot date, looking back as far as the data goes.
+    -- Blank if they have no visit in the data before the snapshot.
+    SELECT
+        sp.snapshot_date,
+        sp.member_id,
+        MAX(v.visit_date) AS last_visit_date
+    FROM spine AS sp
+    LEFT JOIN visit_days AS v
+        ON v.member_id = sp.member_id
+       AND v.visit_date < sp.snapshot_date                      -- before the snapshot date
+    GROUP BY sp.snapshot_date, sp.member_id
 )
 
 -- Final table: the spine with each feature added
 
 SELECT
     sp.*,
-    vl.visit_days_last_month
+    vl.visit_days_last_month,
+
+    -- Days since the member last came in. With no visit in the data, count from the later of
+    -- their membership start and 2023-10-01, when the check-in history begins.
+    sp.snapshot_date - COALESCE(lv.last_visit_date, GREATEST(sp.membership_start, DATE '2023-10-01')) AS days_since_last_visit
 FROM spine AS sp
 LEFT JOIN visits_last_month AS vl
     ON vl.member_id = sp.member_id
-   AND vl.snapshot_date = sp.snapshot_date;
+   AND vl.snapshot_date = sp.snapshot_date
+LEFT JOIN last_visit AS lv
+    ON lv.member_id = sp.member_id
+   AND lv.snapshot_date = sp.snapshot_date;

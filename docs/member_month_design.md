@@ -122,9 +122,12 @@ Rules for the features:
   are blank (NULL) for them, not 0. Missing age_band stays blank.
 - Visits are counted as visit days (one per member per day), so double
   scans never count twice.
-- A member who has never visited gets days_since_last_visit counted from
-  the start of their membership, since that is how long the gym has gone
-  without seeing them.
+- A member with no visit in the data gets days_since_last_visit counted
+  from the start of their membership, since that is how long the gym has
+  gone without seeing them, or from 2023-10-01 if they joined earlier,
+  because the check-in history starts then and older visits are unknown.
+  (First build: 1,187 rows are long-time members with no visit since
+  2023-10-01; counting from their sign-up would have given up to 3,835 days.)
 - Nothing from the future: no cancellation reason, no totals computed over
   all the data, no pilot information on photos taken before the pilot.
 
@@ -147,6 +150,13 @@ Rules for the features:
   stg_cancellations inside that month.
 - Row counts per snapshot are plausible: compare with the about 12,500
   active members at export (data_generator/README.md).
+- voluntary_cancel_next_month and involuntary_cancel_next_month are never
+  both TRUE on the same row.
+- Reconciliation: every voluntary request since 2024-01-01 in
+  stg_cancellations is either a TRUE in the mart or explained by the photo
+  rules. First build: 8,604 requests, 8,155 TRUE; the other 449 were members
+  who joined and asked to cancel in the same month (390, never in a photo
+  before asking) or were frozen at the start of that month (59).
 
 ## 9. Parked for later
 
