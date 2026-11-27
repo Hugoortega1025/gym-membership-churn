@@ -2,7 +2,9 @@
 -- One row per active member per snapshot date (the 1st of each month,
 -- 2024-01-01 to 2026-09-01). Design: docs/member_month_design.md
 --
--- Step 1 of 3: the spine (who is in each photo). Targets and features come next.
+-- Step 1 of 3: the spine (who is in each photo).
+-- Step 2 of 3: the targets (did they cancel in the month after the photo).
+-- Step 3 (features) comes next.
 -- How it works: pair every member with every snapshot date (cross join),
 -- then keep only the pairs where the member was really in the photo (WHERE).
 
@@ -33,7 +35,29 @@ SELECT
     s.snapshot_date,
     m.member_id,
     m.home_location_id,
-    m.membership_start
+    m.membership_start,
+
+    -- Step 2: targets. Did this member ask to cancel during the month that starts on the photo date?
+    -- Example: on the 2025-02-01 row, the month is February 1 to February 28.
+    -- Each line below is a yes/no question; the row gets TRUE only if all three answers are yes.
+    -- Members who never cancelled have no request_date, so the questions can't be answered (NULL);
+    -- COALESCE gives them FALSE instead, because we know they did not cancel.
+
+    -- TRUE if the member asked to cancel this month, by choice
+    COALESCE(
+        c.request_date >= s.snapshot_date
+        AND c.request_date < s.snapshot_date + INTERVAL 1 MONTH
+        AND c.is_voluntary = TRUE,
+        FALSE
+    ) AS voluntary_cancel_next_month,
+
+    -- TRUE if the membership ended this month because payments failed (reported separately)
+    COALESCE(
+        c.request_date >= s.snapshot_date
+        AND c.request_date < s.snapshot_date + INTERVAL 1 MONTH
+        AND c.is_voluntary = FALSE,
+        FALSE
+    ) AS involuntary_cancel_next_month
 FROM snapshots AS s
 CROSS JOIN members AS m  -- every member paired with every snapshot date
 LEFT JOIN stg_cancellations AS c  -- left join keeps members who never cancelled (their request_date is blank)
