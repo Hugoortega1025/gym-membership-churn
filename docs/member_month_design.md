@@ -139,7 +139,7 @@ Rules for the features:
 
 | Finding (data quality report) | How member_month handles it |
 |---|---|
-| Oak Park's scanners missed about half of all visits from 2025-04-07 to 2025-06-15 | Rows for Oak Park members on the 2025-05-01 to 2025-09-01 photos get visit_data_unreliable = TRUE (their 3-month look-back overlaps the gap). They stay in the table for churn rates and revenue, because cancellations and billing were not affected. They are left out when training the model and when comparing it with the 21-day rule, which would wrongly flag them. |
+| Oak Park's scanners missed about half of all visits from 2025-04-07 to 2025-06-15 | Rows for Oak Park members on the 2025-05-01 to 2025-10-01 photos get visit_data_unreliable = TRUE (their 4-month look-back overlaps the gap; corrected from 2025-09-01 once the usual level was defined as months 2 to 4 before the snapshot). They stay in the table for churn rates and revenue, because cancellations and billing were not affected. They are left out when training the model and when comparing it with the 21-day rule, which would wrongly flag them. |
 | 45 bills dated after a membership ended (33 paid, $1,978.67) | Not counted as revenue; most likely charges the gym owes back, flagged for the Director. They fall after the member left, so they are in no photo. |
 | Double scans | Visits counted as visit days |
 | North Ridge pre-sale sign-ups | Membership starts on opening day (section 4) |

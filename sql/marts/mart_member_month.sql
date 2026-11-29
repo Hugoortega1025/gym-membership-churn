@@ -140,7 +140,13 @@ SELECT
     vp.avg_visit_days_prior_3_months,
 
     -- Last month compared with the member's usual level. Negative means they came in less than usual.
-    vl.visit_days_last_month - vp.avg_visit_days_prior_3_months AS visit_change
+    vl.visit_days_last_month - vp.avg_visit_days_prior_3_months AS visit_change,
+
+    -- TRUE for Oak Park members on snapshots whose visit look-back overlaps the
+    -- 2025-04-07 to 2025-06-15 scanner gap, when about half of visits were not recorded
+    sp.home_location_id = 5 AND sp.snapshot_date
+        BETWEEN DATE '2025-05-01' AND DATE '2025-10-01' AS visit_data_unreliable
+
 FROM spine AS sp
 LEFT JOIN visits_last_month AS vl
     ON vl.member_id = sp.member_id
