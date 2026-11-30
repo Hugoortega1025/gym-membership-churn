@@ -105,9 +105,9 @@ calendar months: "last month" for the 2025-06-01 photo is May 2025.
 | Money | had_price_increase | Fee on this month's bill vs 3 normal bills earlier (frozen and refunded months skipped) | Price changes were one of my churn drivers. Uses the fee charged, not list_price: list_price is the catalog price, which rose in February 2025 while existing Base and Premium members kept their old fee |
 | Money | got_price_notice_email | Any time before the snapshot | The 2025 price notice emails |
 | Money | plan_id, access_tier | Last bill | Legacy members pay old prices |
-| Classes and PT | classes_attended | Last 3 months | A member who only uses equipment can get that cheaper elsewhere; classes are something they would lose by leaving |
+| Classes and PT | classes_attended_last_3_months | Last 3 months (attended, not just booked) | A member who only uses equipment can get that cheaper elsewhere; classes are something they would lose by leaving |
 | Classes and PT | has_active_pt_package | On the snapshot | Paying for PT shows commitment |
-| Membership | months_as_member | Since start | New members leave more often |
+| Membership | months_as_member | Calendar months from start to snapshot (DATE_DIFF counts month boundaries, so a member who joined May 20 is at 1 on June 1) | New members leave more often |
 | Membership | joined_in_january | At sign-up | Many January sign-ups are gone by spring (charter) |
 | Membership | is_discounted_signup | At sign-up | Joined on a promotion or waived fee |
 | Membership | referred_by_member | At sign-up | A friend at the gym |
@@ -155,6 +155,9 @@ Rules for the features:
 | Activity after the effective date | Not used: the member is in no photo after they leave |
 
 ## 8. Tests (run after every build)
+
+All of these are in `sql/tests/test_mart_member_month.sql`; each query returns
+0 failures. First full build (2026-11-30): 351,671 rows, 26 columns, all tests pass.
 
 - member_id + snapshot_date is unique.
 - No row for a member who was serving notice, frozen or gone on the
