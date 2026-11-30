@@ -124,6 +124,15 @@ Rules for the features:
   its window (September to November 2023) starts before the check-in
   history. Months a member was frozen count as 0 visits in the window, which
   can lower their usual level (small; noted, not fixed).
+- monthly_fee, plan_id and access_tier come from the bill for the snapshot
+  month, not last month's. The price for the coming month is set before the
+  1st, so it is known that morning, and it is the revenue lost if the member
+  cancels. Last month's bill was the first plan, but 3,007 rows had a frozen
+  month before the snapshot, billed at the $9.99 freeze fee, which would
+  have hidden their real price. What happens to the snapshot month's bill
+  (paid, failed, refunded) is the future and is not used. 24 rows whose
+  snapshot-month bill was refunded get a blank fee, because staging keeps
+  only the total after the refund.
 - Visits are counted as visit days (one per member per day), so double
   scans never count twice.
 - A member with no visit in the data gets days_since_last_visit counted

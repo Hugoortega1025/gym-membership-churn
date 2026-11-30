@@ -37,6 +37,16 @@ spine AS (
         m.home_location_id,
         m.membership_start,
 
+
+        -- What the member is charged this month: the revenue lost if they cancel.
+        -- Blank for refunded months, where the original charge was not kept.
+        CASE WHEN b.was_refunded = TRUE THEN NULL
+             ELSE b.net_fee_paid
+        END AS monthly_fee,
+        b.plan_id,                          -- plan on this month's bill
+        b.access_tier,                      -- Base or Premium access
+
+
         -- Targets: did the member ask to cancel between the snapshot date and the next one?
         -- Members who never cancelled have no request date, so COALESCE sets them to FALSE.
         COALESCE(
