@@ -152,6 +152,18 @@ failed_payments AS (
        AND fb.billing_month >= sp.snapshot_date - INTERVAL 3 MONTH                                                  -- on or after the 1st, 3 months before
        AND fb.billing_month < sp.snapshot_date                                                  -- before the snapshot month
     GROUP BY sp.snapshot_date, sp.member_id
+),
+
+fee_history AS (
+    -- Each member's normal monthly bills (not frozen, not refunded), with the fee
+    -- they were charged 3 bills earlier, to spot price increases.
+    SELECT
+        member_id,
+        billing_month,
+        net_fee_paid,
+        LAG(net_fee_paid, 3) OVER (PARTITION BY member_id ORDER BY billing_month) AS fee_3_bills_earlier
+    FROM stg_billing
+    WHERE is_frozen = FALSE AND was_refunded = FALSE                        -- leave out frozen and refunded months
 )
 
 -- Final table: the spine with each feature added
@@ -174,7 +186,11 @@ SELECT
     sp.home_location_id = 5 AND sp.snapshot_date
         BETWEEN DATE '2025-05-01' AND DATE '2025-10-01' AS visit_data_unreliable,
 
-    fp.had_failed_payment
+    fp.had_failed_payment,
+
+    -- TRUE if this month's fee is higher than 3 bills earlier (a price increase or an ended discount).
+    -- FALSE when there are not yet 3 earlier bills to compare with.
+    COALESCE(fh.net_fee_paid > fh.fee_3_bills_earlier, FALSE) AS had_price_increase
 
 FROM spine AS sp
 LEFT JOIN visits_last_month AS vl
@@ -188,4 +204,7 @@ LEFT JOIN visits_prior_3_months AS vp
    AND vp.snapshot_date = sp.snapshot_date
 LEFT JOIN failed_payments AS fp
     ON fp.member_id = sp.member_id
-    AND fp.snapshot_date = sp.snapshot_date;
+    AND fp.snapshot_date = sp.snapshot_date
+LEFT JOIN fee_history AS fh
+    ON fh.member_id = sp.member_id
+   AND fh.billing_month = sp.snapshot_date;

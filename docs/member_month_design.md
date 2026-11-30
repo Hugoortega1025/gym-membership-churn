@@ -102,7 +102,7 @@ calendar months: "last month" for the 2025-06-01 photo is May 2025.
 | Visits | days_since_last_visit | Up to the snapshot | What the 21-day rule uses |
 | Money | monthly_fee | Last bill (net of refunds) | Higher fee, more reason to shop around; also the revenue at risk |
 | Money | had_failed_payment | Last 3 months | Money trouble or a card about to expire |
-| Money | had_price_increase | List price on last bill vs 3 bills earlier | Price changes were one of my churn drivers |
+| Money | had_price_increase | Fee on this month's bill vs 3 normal bills earlier (frozen and refunded months skipped) | Price changes were one of my churn drivers. Uses the fee charged, not list_price: list_price is the catalog price, which rose in February 2025 while existing Base and Premium members kept their old fee |
 | Money | got_price_notice_email | Any time before the snapshot | The 2025 price notice emails |
 | Money | plan_id, access_tier | Last bill | Legacy members pay old prices |
 | Classes and PT | classes_attended | Last 3 months | A member who only uses equipment can get that cheaper elsewhere; classes are something they would lose by leaving |
