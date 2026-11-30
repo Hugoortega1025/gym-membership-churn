@@ -135,6 +135,23 @@ visits_prior_3_months AS (
        AND v.visit_date >= sp.snapshot_date - INTERVAL 4 MONTH                                                 -- on or after the 1st, 4 months before
        AND v.visit_date < sp.snapshot_date - INTERVAL 1 MONTH                                                  -- before the 1st of last month
     GROUP BY sp.snapshot_date, sp.member_id, sp.membership_start
+),
+
+-- Money features
+
+failed_payments AS (
+    -- TRUE if any bill in the 3 months before the snapshot failed on the first try.
+    -- Example: for the 2025-07-01 snapshot, the April, May and June bills.
+    SELECT
+        sp.snapshot_date,
+        sp.member_id,
+        COALESCE(BOOL_OR(fb.payment_status = 'failed' OR fb.payment_status = 'paid after retry'), FALSE) AS had_failed_payment
+    FROM spine AS sp
+    LEFT JOIN stg_billing AS fb
+        ON fb.member_id = sp.member_id
+       AND fb.billing_month >= sp.snapshot_date - INTERVAL 3 MONTH                                                  -- on or after the 1st, 3 months before
+       AND fb.billing_month < sp.snapshot_date                                                  -- before the snapshot month
+    GROUP BY sp.snapshot_date, sp.member_id
 )
 
 -- Final table: the spine with each feature added
@@ -155,7 +172,9 @@ SELECT
     -- TRUE for Oak Park members on snapshots whose visit look-back overlaps the
     -- 2025-04-07 to 2025-06-15 scanner gap, when about half of visits were not recorded
     sp.home_location_id = 5 AND sp.snapshot_date
-        BETWEEN DATE '2025-05-01' AND DATE '2025-10-01' AS visit_data_unreliable
+        BETWEEN DATE '2025-05-01' AND DATE '2025-10-01' AS visit_data_unreliable,
+
+    fp.had_failed_payment
 
 FROM spine AS sp
 LEFT JOIN visits_last_month AS vl
@@ -166,4 +185,7 @@ LEFT JOIN last_visit AS lv
    AND lv.snapshot_date = sp.snapshot_date
 LEFT JOIN visits_prior_3_months AS vp
     ON vp.member_id = sp.member_id
-   AND vp.snapshot_date = sp.snapshot_date;
+   AND vp.snapshot_date = sp.snapshot_date
+LEFT JOIN failed_payments AS fp
+    ON fp.member_id = sp.member_id
+    AND fp.snapshot_date = sp.snapshot_date;
