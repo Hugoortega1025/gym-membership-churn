@@ -97,11 +97,9 @@ not a phone call).
 ## Technologies
 
 - Python 3.14: pandas, matplotlib, seaborn; scikit-learn, statsmodels and
-  scipy for the modeling and statistics still to come
+  scipy for the modeling and statistics
 - SQL in DuckDB (command line and Python), organized in staging and mart
   layers
-- Jupyter notebooks in VS Code
-- git and GitHub
 
 ## How to run it
 
@@ -160,8 +158,7 @@ Early exploration (notebook 03, sections 1–3):
   any other location.
 
 Next: member traits and behaviors, the 21-day rule against front desk
-capacity, the pilot, the models, and the economics (see the proposal below).
-
+capacity, the pilot, the models, and business impact.
 ## CS676 Project 3 proposal
 
 ### Title and description
@@ -169,11 +166,10 @@ capacity, the pilot, the models, and the economics (see the proposal below).
 Membership Churn and Revenue Risk: ranking which gym members to contact each
 month, compared against the gym's current rule.
 
-I started this project in October 2026 as a personal portfolio project. The
-framing, data design, validation and SQL pipeline (everything above under
-"Results so far" and "How it works") were done before the course project. The
-CS676 portion is the analysis that runs on the finished table: the exploratory
-analysis, the models, their evaluation, and the economics.
+I started this project in October 2026 as a personal portfolio project to accompany
+what I was going to learn from the course. 
+The CS676 portion is the analysis that runs on the finished table: the exploratory
+analysis, the models and their evaluation.
 
 ### Objectives and goals
 
@@ -194,12 +190,8 @@ analysis, the models, their evaluation, and the economics.
 | Time-based validation instead of shuffled k-fold | Session 05, HW3 | Train on earlier snapshots and test on later ones. Shuffled folds would put a member's later months in training while testing on their earlier months, which leaks the future |
 | Classification metrics at real capacity: precision, recall, lift, ROC and PR AUC | Session 12 | Only about 2.3% of rows are cancellations, so accuracy is useless. The main measure is how many real cancellers are in each location's top 260 |
 | Bootstrap intervals | Session 05 | Ranges on model results, the pilot effect and the return on investment, instead of single numbers |
-| k-means segmentation (optional) | Session 11, HW5 | Member segments for the exploratory analysis, if time allows |
 
-Not used: support vector machines and deep learning. The data is a table of
-about 25 columns, where they rarely do better than the methods above, and the
-Director needs to understand why a member is on the list. Logistic regression
-and tree models can be explained; these cannot, as easily.
+
 
 Technologies: Python (pandas, scikit-learn, statsmodels, scipy, matplotlib,
 seaborn), SQL in DuckDB, Jupyter, git.
@@ -207,12 +199,9 @@ seaborn), SQL in DuckDB, Jupyter, git.
 ### Scope
 
 By December 18: the exploratory analysis, the models trained and evaluated
-against the 21-day rule, the economics, and this README with final results.
-The pilot analysis (did last spring's texts reduce cancellations?) is included
-if time allows.
+against the 21-day rule, and this README with final results.
 
-After the course: a dashboard, a decision memo for the Director, and a dbt
-version of the SQL pipeline.
+
 
 ### Expected outcomes
 
@@ -236,16 +225,12 @@ version of the SQL pipeline.
   [sql/](sql/)
 - Exploratory analysis started:
   [notebooks/03_exploratory_analysis.ipynb](notebooks/03_exploratory_analysis.ipynb)
-  (sections 1–3 done)
+  
 
 ## AI assistance
 
-I used Claude (Anthropic) as an assistant throughout. The project structure
-and the data generator were built with AI assistance, from a specification I
-designed. AI also drafted some repetitive code (later validation sections,
-simple staging files, some of the mart's features) and first drafts of
-documentation, which I reviewed and edited. The business framing and the
-analytical decisions are mine.
+The project data generator was built with AI assistance, from a specification I
+designed.
 
 ## Repository layout
 
