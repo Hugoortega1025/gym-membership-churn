@@ -96,7 +96,7 @@ not a phone call).
 
 ## Technologies
 
-- Python 3.14: pandas, matplotlib, seaborn; scikit-learn, statsmodels and
+- Python: pandas, matplotlib, seaborn; scikit-learn, statsmodels and
   scipy for the modeling and statistics
 - SQL in DuckDB (command line and Python), organized in staging and mart
   layers
@@ -159,6 +159,7 @@ Early exploration (notebook 03, sections 1–3):
 
 Next: member traits and behaviors, the 21-day rule against front desk
 capacity, the pilot, the models, and business impact.
+
 ## CS676 Project 3 proposal
 
 ### Title and description
@@ -194,7 +195,7 @@ analysis, the models and their evaluation.
 
 
 Technologies: Python (pandas, scikit-learn, statsmodels, scipy, matplotlib,
-seaborn), SQL in DuckDB, Jupyter, git.
+seaborn), SQL in DuckDB.
 
 ### Scope
 
