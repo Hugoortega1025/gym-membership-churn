@@ -162,6 +162,9 @@ capacity, the pilot, the models, and business impact.
 
 ## CS676 Project 3 proposal
 
+The course write-up, with what to read and the results, is in
+[cs676/README.md](cs676/README.md).
+
 ### Title and description
 
 Membership Churn and Revenue Risk: ranking which gym members to contact each
