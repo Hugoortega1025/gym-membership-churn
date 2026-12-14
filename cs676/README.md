@@ -317,6 +317,10 @@ The two lists hold different members:
    runs the same way, except section 7 (revenue over time), which needs the full
    database built from the raw files.
 
+## Reflection
+
+What I learned, the challenges, and what I would do differently: [REFLECTION.md](REFLECTION.md).
+
 ## AI assistance
 
 The project data generator was built with AI assistance, from a specification I
