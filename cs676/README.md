@@ -305,12 +305,17 @@ The two lists hold different members:
 
 ## How to run it
 
-1. Set up the environment and build the database as described in
-   [How to run it](../README.md#how-to-run-it) in the main README.
-2. Run [notebooks/03_exploratory_analysis.ipynb](../notebooks/03_exploratory_analysis.ipynb),
-   then [notebooks/04_modeling.ipynb](../notebooks/04_modeling.ipynb), top to
-   bottom. Notebook 04 runs in about a minute and saves its three charts to
-   reports/figures/.
+1. Install the packages as described in
+   [How to run it](../README.md#how-to-run-it) in the main README (step 1).
+2. Run [notebooks/04_modeling.ipynb](../notebooks/04_modeling.ipynb) top to
+   bottom. No database build is needed: the analysis table is included as
+   [data/sample/mart_member_month.parquet](../data/sample/mart_member_month.parquet)
+   (3 MB), and the notebook reads it when the database is not present. It runs
+   in about a minute, reproduces every number on this page, and saves its three
+   charts to reports/figures/.
+3. [notebooks/03_exploratory_analysis.ipynb](../notebooks/03_exploratory_analysis.ipynb)
+   runs the same way, except section 7 (revenue over time), which needs the full
+   database built from the raw files.
 
 ## AI assistance
 

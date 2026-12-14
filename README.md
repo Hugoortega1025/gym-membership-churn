@@ -53,8 +53,12 @@ where no reliable source existed, the spec says so and uses an assumption.
 The generator's code contains the true effects and the planted data problems,
 so it is held back until the end of the project. That way the analysis has to
 find them, and the final write-up can compare what the analysis found with
-what was built in. The generator (or a data sample) will be released with the
-final submission. More: [data_generator/README.md](data_generator/README.md).
+what was built in. The generator will be released after the course, with that
+comparison. More: [data_generator/README.md](data_generator/README.md).
+
+The finished analysis table is included in the repository
+([data/sample/mart_member_month.parquet](data/sample/mart_member_month.parquet),
+3 MB), so notebook 04 and most of notebook 03 run without the raw files.
 
 The export has 12 tables covering 36 months. After cleaning:
 
@@ -103,6 +107,13 @@ not a phone call).
 
 ## How to run it
 
+Quick start (notebooks 03 and 04 only): install the packages (step 1) and run
+the notebooks. Without a built database they read the included analysis table
+from `data/sample/`. Notebook 03's section 7 (revenue over time) needs the full
+database, since it reads the billing and member tables.
+
+Full pipeline:
+
 1. Create a virtual environment and install the packages:
    ```
    python3 -m venv ~/.virtualenvs/gym-churn
@@ -110,7 +121,7 @@ not a phone call).
    pip install -r requirements.txt
    ```
 2. Put the 12 CSV files in `data/raw/`. They are not committed (about 180 MB);
-   see the Data section for when the generator or a sample will be available.
+   the generator that produces them will be released after the course.
 3. From the repository root, build the database with the DuckDB command line:
    ```
    duckdb data/processed/gym.duckdb
@@ -120,7 +131,8 @@ not a phone call).
    ```
    Every test should report 0 failures. Quit DuckDB (`.quit`) before opening
    the notebooks, since only one program can open the database file at a time.
-4. Run the notebooks in order: 01 and 02 (validation), then 03 (exploration).
+4. Run the notebooks in order: 01 and 02 (validation), 03 (exploration), then
+   04 (modeling).
 
 ## Results so far
 
