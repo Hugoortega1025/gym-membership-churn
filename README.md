@@ -114,6 +114,12 @@ the notebooks. Without a built database they read the included analysis table
 from `data/sample/`. Notebook 03's section 7 (revenue over time) needs the full
 database, since it reads the billing and member tables.
 
+Interactive app: `streamlit run streamlit_app.py` (after step 1). It trains
+the final model on the included table in about a second and shows each
+location's monthly call list, the comparison with the 21-day rule, and who is
+on each list. The model code is in [src/churn_model.py](src/churn_model.py),
+separate from the app.
+
 Full pipeline:
 
 1. Create a virtual environment and install the packages:
@@ -279,7 +285,9 @@ data_generator/      what the synthetic data is and how it was calibrated
 notebooks/           01–02 validation, 03 exploratory analysis, 04 modeling
 cs676/               CS676 course write-up and reflection
 reports/figures/     charts saved by notebook 04
-data/sample/         the analysis table, so notebooks 03–04 run without raw data
+data/sample/         the analysis table, so notebooks 03–04 and the app run without raw data
+src/churn_model.py   the final model (same steps as notebook 04), used by the app
+streamlit_app.py     the monthly call list app
 sql/staging/         one cleaned table per source file
 sql/marts/           mart_member_month, the analysis table
 sql/tests/           tests for the analysis table

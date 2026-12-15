@@ -18,6 +18,9 @@ scikit-learn>=1.5
 matplotlib>=3.8
 seaborn>=0.13
 
+# App
+streamlit>=1.40
+
 # Notebooks
 jupyterlab>=4.2
 ipykernel>=6.29
