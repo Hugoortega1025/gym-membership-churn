@@ -309,7 +309,7 @@ The two lists hold different members:
 ## How to run it
 
 1. Install the packages as described in
-   [How to run it](../README.md#how-to-run-it) in the main README (step 1).
+   [Run it](../README.md#run-it) in the main README (step 1).
 2. Run [notebooks/04_modeling.ipynb](../notebooks/04_modeling.ipynb) top to
    bottom. No database build is needed: the analysis table is included as
    [data/sample/mart_member_month.parquet](../data/sample/mart_member_month.parquet)
