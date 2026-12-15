@@ -7,8 +7,9 @@ the rule the gym uses today?
 This project answers that question for Hudson Ridge Fitness, a fictional
 chain of six mid-range gyms in suburban New York, using a synthetic membership
 system export (October 2023 to September 2026). Status: in progress. The data
-is validated, the SQL pipeline is built and tested, and exploratory analysis
-has started.
+is validated, the SQL pipeline is built and tested, and the exploratory
+analysis and the models are done. The dollar value of outreach and the pilot
+analysis are next.
 
 ## The problem
 
@@ -80,7 +81,8 @@ data/raw/ (12 CSVs, never edited)
   → sql/staging/: 12 cleaned tables (DuckDB)
   → sql/marts/mart_member_month.sql: the analysis table
   → notebook 03: exploratory analysis
-  → (next) pilot analysis, models, economics
+  → notebook 04: models vs the 21-day rule
+  → (next) economics, pilot analysis
 ```
 
 The analysis table, mart_member_month, has one row per active member per
@@ -100,8 +102,8 @@ not a phone call).
 
 ## Technologies
 
-- Python: pandas, matplotlib, seaborn; scikit-learn, statsmodels and
-  scipy for the modeling and statistics
+- Python: pandas, matplotlib, seaborn; scikit-learn for the models
+  (logistic regression, random forest, gradient boosting)
 - SQL in DuckDB (command line and Python), organized in staging and mart
   layers
 
@@ -152,30 +154,49 @@ Data quality ([docs/data_quality_report.md](docs/data_quality_report.md)):
 - How members heard about the gym is unreliable at two locations, which record
   most sign-ups as walk-ins.
 
-Early exploration (notebook 03, sections 1–3):
+What the exploration found (notebook 03):
 
-- In an average month, 2.32% of members ask to cancel. The monthly rate stayed
-  between 1.66% and 2.89% with no upward trend, including after the 2025 price
-  changes. It is seasonal: lowest from October to December and highest every
-  January (2.64%, 2.69%, 2.64%).
-- Voluntary cancellations remove about $15,400 of monthly revenue each month
-  on average. In dollars this was higher in 2026, but as a share of revenue it
-  stayed between 2.35% and 2.50% a year: the dollars grew because there are
-  more members and the average fee is higher, not because more members leave.
-- Monthly fees billed to members in the snapshots were not flat: they rose
-  from about $534,000 a month in January 2024 to about $772,000 in September
-  2026.
-- Station Square has the lowest churn (1.83% a month) but loses the most
-  revenue, about $4,200 a month, because it has about twice as many members as
-  any other location.
+- Membership length is the clearest sign of who will cancel. Members in their
+  first year are 29.5% of members but 46.6% of the revenue lost to
+  cancellations.
+- The 21-day rule catches few of the members who cancel: 13.5% of them, and
+  its list holds 3.17% cancellers against 2.32% for all members. At the
+  largest location its list is longer than the front desk can call.
+- Churn did not rise after the 2025 price changes; it stayed between 1.66% and
+  2.89% a month, highest every January. Revenue at the five older locations
+  grew about 7–10% a year, in steps each January, which is likely why it
+  looked flat during the year.
 
-Next: member traits and behaviors, the 21-day rule against front desk
-capacity, the pilot, the models, and business impact.
+What the models found (notebook 04, tested on January to September 2026):
+
+- Given the same number of calls the 21-day rule makes (8,622 over 9 months),
+  a logistic regression ranking reaches 414 members who go on to cancel,
+  against 282 for the rule, about 47% more for the same front desk time.
+- The gain is not luck: resampling the monthly lists puts it at 95 to 170 more
+  members (95% interval).
+- Gradient boosting did the same, so the simpler logistic regression is the
+  recommendation.
+- The two lists hold different people. The rule calls long-time members who
+  already stopped coming (35 months as members, 49 days since the last visit,
+  on average). The model calls new members who have not settled in (76% in
+  their first year, last visit 15 days ago). Outreach for them looks like
+  onboarding, not "we miss you."
+
+Method detail, tuning and figures: [cs676/README.md](cs676/README.md).
+
+Next:
+
+1. Economics: what the extra members reached are worth, what outreach costs,
+   and the share of contacted members who must stay for it to pay.
+2. The spring 2026 pilot: whether contacting members changed who stayed.
+3. A Tableau dashboard, a dbt version of the SQL layer, and a short
+   consulting-style deck for the Director.
 
 ## CS676 Project 3 proposal
 
 The course write-up, with what to read and the results, is in
-[cs676/README.md](cs676/README.md).
+[cs676/README.md](cs676/README.md). The proposal below is kept as submitted on
+December 4, with status notes added.
 
 ### Title and description
 
@@ -195,7 +216,8 @@ analysis, the models and their evaluation.
   the gym's current "no visit in 21 days" rule at the same number of contacts
   (about 260 per location per month).
 - Estimate whether outreach pays for itself after staff time and offer costs,
-  and how much that answer depends on the assumptions.
+  and how much that answer depends on the assumptions. (Status: not part of
+  the final course submission; moved to the next phase.)
 
 ### Planned approach and methods
 
@@ -224,7 +246,7 @@ against the 21-day rule, and this README with final results.
 - A ranked monthly contact list method per location, with its results against
   the 21-day rule at the same capacity.
 - An estimate of revenue protected, the cost of outreach, and the save rate
-  needed to break even, with ranges.
+  needed to break even, with ranges. (Status: moved to the next phase.)
 - An honest answer on whether a model is worth using here. If it does not beat
   the simple rule, or outreach does not pay, that is a valid result and saves
   the gym money too.
@@ -254,7 +276,10 @@ designed.
 docs/                project charter, data spec, validation checklist,
                      data quality report, analysis table design
 data_generator/      what the synthetic data is and how it was calibrated
-notebooks/           01–02 validation, 03 exploratory analysis
+notebooks/           01–02 validation, 03 exploratory analysis, 04 modeling
+cs676/               CS676 course write-up and reflection
+reports/figures/     charts saved by notebook 04
+data/sample/         the analysis table, so notebooks 03–04 run without raw data
 sql/staging/         one cleaned table per source file
 sql/marts/           mart_member_month, the analysis table
 sql/tests/           tests for the analysis table
