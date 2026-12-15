@@ -18,3 +18,7 @@ CLAUDE.md
 
 # Personal textbook (private; read as a PDF)
 docs/textbook/
+
+# Local AI tool settings and skills
+.agents/
+.claude/

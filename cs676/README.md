@@ -45,6 +45,9 @@ first-year members who last visited 15 days ago on average, while the rule's
 list is mostly long-time members gone 49 days. In effect it is an onboarding
 list.
 
+Live app: [gym-membership-churn.streamlit.app](https://gym-membership-churn.streamlit.app) shows the final model's
+monthly call list for any location and test month, next to the 21-day rule.
+
 ## Project Context
 
 Hudson Ridge Fitness, a fictional chain of six gyms, contacts members who have

@@ -11,6 +11,9 @@ is validated, the SQL pipeline is built and tested, and the exploratory
 analysis and the models are done. The dollar value of outreach and the pilot
 analysis are next.
 
+Live app: [gym-membership-churn.streamlit.app](https://gym-membership-churn.streamlit.app). Pick a location and
+month to see the model's call list next to the gym's current rule.
+
 ## The problem
 
 Hudson Ridge sells month-to-month memberships with 30 days' notice. It raised
@@ -114,7 +117,8 @@ the notebooks. Without a built database they read the included analysis table
 from `data/sample/`. Notebook 03's section 7 (revenue over time) needs the full
 database, since it reads the billing and member tables.
 
-Interactive app: `streamlit run streamlit_app.py` (after step 1). It trains
+Interactive app: online at [gym-membership-churn.streamlit.app](https://gym-membership-churn.streamlit.app), or locally with
+`streamlit run streamlit_app.py` (after step 1). It trains
 the final model on the included table in about a second and shows each
 location's monthly call list, the comparison with the 21-day rule, and who is
 on each list. The model code is in [src/churn_model.py](src/churn_model.py),
